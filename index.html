@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parametrização KBB por grade</title>
+    <link rel="stylesheet" href="./cox-prototype-kit.css" />
+    <style>
+      :root {
+        --surface-muted: #f6f8fb;
+        --surface-line: #d8dde6;
+        --surface-blue: #eef4fb;
+        --text-soft: #5d6573;
+      }
+
+      body {
+        background: #eef1f5;
+      }
+
+      .cox-page {
+        width: min(100%, 1180px);
+        border-radius: 0;
+      }
+
+      .page-title {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .screen-shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .panel {
+        border: 1px solid var(--surface-line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--surface-line);
+      }
+
+      .panel-title {
+        margin: 0;
+        color: var(--cox-content-primary);
+        font: 700 18px/24px var(--cox-font-heading);
+      }
+
+      .panel-body {
+        padding: 20px;
+      }
+
+      .scope-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px 22px;
+      }
+
+      .check-row,
+      .radio-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 28px;
+        color: var(--cox-content-primary);
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      .kbb-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      .kbb-table th,
+      .kbb-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--surface-line);
+        text-align: left;
+        vertical-align: middle;
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      .kbb-table th {
+        color: var(--text-soft);
+        font-weight: 700;
+        background: var(--surface-muted);
+      }
+
+      .kbb-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .service-name {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .service-name strong {
+        color: var(--cox-content-primary);
+      }
+
+      .service-name span {
+        color: var(--text-soft);
+        font-size: 12px;
+      }
+
+      .grade-mode {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .mode-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        min-height: 104px;
+        padding: 16px;
+        border: 1px solid var(--surface-line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .mode-option.active {
+        border-color: var(--cox-content-brand);
+        background: var(--surface-blue);
+      }
+
+      .mode-text strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 15px;
+        line-height: 20px;
+      }
+
+      .mode-text span {
+        color: var(--text-soft);
+        font-size: 13px;
+        line-height: 18px;
+      }
+
+      .grade-list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .grade-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border: 1px solid var(--surface-line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .grade-chip.active {
+        border-color: var(--cox-content-brand);
+        background: var(--surface-blue);
+      }
+
+      .grade-chip label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--cox-background-brand-light);
+        color: var(--cox-content-brand);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 16px;
+      }
+
+      .tag.warning {
+        background: #fff3e5;
+        color: #8c5600;
+      }
+
+      .preview {
+        position: sticky;
+        top: 16px;
+      }
+
+      .code-preview {
+        overflow: auto;
+        max-height: 560px;
+        margin: 0;
+        padding: 16px;
+        border-radius: 8px;
+        background: #172033;
+        color: #f4f7fb;
+        font: 12px/18px var(--cox-font-mono);
+        white-space: pre;
+      }
+
+      .button-row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 8px;
+      }
+
+      .hint {
+        margin-top: 12px;
+        color: var(--text-soft);
+        font-size: 13px;
+        line-height: 20px;
+      }
+
+      @media (max-width: 980px) {
+        .screen-shell,
+        .grade-mode {
+          grid-template-columns: 1fr;
+        }
+
+        .preview {
+          position: static;
+        }
+
+        .scope-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .grade-list {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .scope-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .kbb-table {
+          table-layout: auto;
+        }
+
+        .page-title {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="cox-page" aria-label="Parametrização KBB por grade">
+      <header class="cox-topbar">
+        <div class="cox-logo" aria-label="Cox Automotive">Cox<span>Automotive</span></div>
+        <div class="cox-meta-link">Operações &gt; Cliente &gt; Escopos</div>
+      </header>
+
+      <section class="cox-section">
+        <div class="page-title">
+          <div>
+            <p class="cox-eyebrow">PARAMETRIZAÇÃO DO CLIENTE</p>
+            <h1 class="cox-h1">Escopos de acesso</h1>
+          </div>
+          <span class="tag warning">Rascunho não salvo</span>
+        </div>
+        <p class="cox-text">
+          Configure os serviços habilitados para o cliente e defina se os preços KBB serão retornados com grade padrão ou por condição do veículo.
+        </p>
+      </section>
+
+      <section class="cox-section compact">
+        <div class="screen-shell">
+          <div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Escopos gerais</h2>
+                <span class="tag">18 habilitados</span>
+              </div>
+              <div class="panel-body">
+                <div class="scope-grid" aria-label="Escopos gerais do cliente">
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> renavam</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> gravame</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> vinconsultaDD</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> binconsultaCD</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> molicarb2b</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> renajud</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" /> restrictions</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> debits</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> molicarcode</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> sisconsultaCD</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> relateds-molicar</label>
+                  <label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> datasheet</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top: 24px">
+              <div class="panel-header">
+                <h2 class="panel-title">Serviços KBB</h2>
+                <span class="tag">4 habilitados</span>
+              </div>
+              <div class="panel-body">
+                <table class="kbb-table" aria-label="Serviços KBB configuráveis">
+                  <thead>
+                    <tr>
+                      <th style="width: 46%">Serviço</th>
+                      <th style="width: 28%">Retorno na API</th>
+                      <th style="width: 26%">Habilitado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="service-name">
+                          <strong>kbb-used-dealer</strong>
+                          <span>Preço típico anunciado por lojista</span>
+                        </div>
+                      </td>
+                      <td>UsedDealer</td>
+                      <td><label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> Ativo</label></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="service-name">
+                          <strong>kbb-sell-private-party</strong>
+                          <span>Valor de venda entre particulares</span>
+                        </div>
+                      </td>
+                      <td>SellPrivateParty</td>
+                      <td><label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> Ativo</label></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="service-name">
+                          <strong>kbb-sell-dealer</strong>
+                          <span>Valor de venda para lojista</span>
+                        </div>
+                      </td>
+                      <td>SellDealer</td>
+                      <td><label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> Ativo</label></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="service-name">
+                          <strong>kbb-ucfpp</strong>
+                          <span>Preço justo de compra de usado</span>
+                        </div>
+                      </td>
+                      <td>FPP</td>
+                      <td><label class="check-row"><input class="cox-checkbox" type="checkbox" checked /> Ativo</label></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="service-name">
+                          <strong>kbb-new-vehicle</strong>
+                          <span>Preço de veículo novo</span>
+                        </div>
+                      </td>
+                      <td>NewVehicle</td>
+                      <td><label class="check-row"><input class="cox-checkbox" type="checkbox" /> Inativo</label></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p class="hint">
+                  Serviços inativos são omitidos do retorno. Serviços ativos sem preço encontrado podem retornar nulo.
+                </p>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-top: 24px">
+              <div class="panel-header">
+                <h2 class="panel-title">Grades KBB</h2>
+                <span class="tag">Modo específico</span>
+              </div>
+              <div class="panel-body">
+                <div class="grade-mode" aria-label="Modo de grade">
+                  <label class="mode-option">
+                    <input class="cox-radio" type="radio" name="grade-mode" />
+                    <span class="mode-text">
+                      <strong>Default</strong>
+                      <span>Retorna um único KBBPricing com Grade igual a Default.</span>
+                    </span>
+                  </label>
+                  <label class="mode-option active">
+                    <input class="cox-radio" type="radio" name="grade-mode" checked />
+                    <span class="mode-text">
+                      <strong>Grades específicas</strong>
+                      <span>Retorna até três blocos KBBPricing, um para cada grade selecionada.</span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="grade-list" aria-label="Grades específicas selecionadas">
+                  <div class="grade-chip active">
+                    <label><input class="cox-checkbox" type="checkbox" checked /> Fair</label>
+                    <span class="tag">Ativa</span>
+                  </div>
+                  <div class="grade-chip active">
+                    <label><input class="cox-checkbox" type="checkbox" checked /> Good</label>
+                    <span class="tag">Ativa</span>
+                  </div>
+                  <div class="grade-chip active">
+                    <label><input class="cox-checkbox" type="checkbox" checked /> Excellent</label>
+                    <span class="tag">Ativa</span>
+                  </div>
+                </div>
+
+                <div class="cox-alert warning" style="margin-top: 18px">
+                  <p class="cox-text">
+                    Default não deve ser combinado com Fair, Good ou Excellent. Ao selecionar Default, as grades específicas devem ser desmarcadas.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button class="cox-button secondary">Excluir</button>
+              <button class="cox-button yellow">Salvar</button>
+            </div>
+          </div>
+
+          <aside class="panel preview" aria-label="Prévia do retorno da API">
+            <div class="panel-header">
+              <h2 class="panel-title">Prévia do retorno</h2>
+              <span class="tag">3 grades</span>
+            </div>
+            <div class="panel-body">
+              <pre class="code-preview">"KBBPricing": [
+  {
+    "Grade": "Fair",
+    "Mileage": "Default",
+    "UF": "TO",
+    "Color": "Branca",
+    "MY": "2013",
+    "UsedDealer": { ... },
+    "SellPrivateParty": { ... },
+    "SellDealer": { ... },
+    "FPP": null
+  },
+  {
+    "Grade": "Good",
+    "Mileage": "Default",
+    "UF": "TO",
+    "Color": "Branca",
+    "MY": "2013",
+    "UsedDealer": { ... },
+    "SellPrivateParty": { ... },
+    "SellDealer": { ... },
+    "FPP": null
+  },
+  {
+    "Grade": "Excellent",
+    "Mileage": "Default",
+    "UF": "TO",
+    "Color": "Branca",
+    "MY": "2013",
+    "UsedDealer": { ... },
+    "SellPrivateParty": { ... },
+    "SellDealer": { ... },
+    "FPP": null
+  }
+]</pre>
+              <p class="hint">
+                Se Default for selecionado, a prévia deve mostrar apenas um objeto KBBPricing com Grade igual a Default.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
